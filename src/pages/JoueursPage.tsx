@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Card from '../components/Card'
 import ChampionIcon from '../components/ChampionIcon'
+import { useAuth } from '../lib/auth'
 import { useDDragon } from '../lib/ddragon'
 import { supabase } from '../lib/supabase'
 import {
@@ -105,6 +106,7 @@ function IconeProfil({ joueur, taille }: { joueur: Joueur; taille: number }) {
 
 export default function JoueursPage() {
   const dd = useDDragon()
+  const { isMember } = useAuth()
   const [joueurs, setJoueurs] = useState<Joueur[]>([])
   const [selection, setSelection] = useState<string | null>(null)
   const [parties, setParties] = useState<Partie[]>([])
@@ -231,29 +233,31 @@ export default function JoueursPage() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Segmente label="Type de parties" options={FILTRES} valeur={filtre} onChange={setFiltre} />
-          <button
-            type="button"
-            onClick={actualiser}
-            disabled={actualisation === 'en_cours'}
-            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line-strong bg-surface px-4 text-sm font-medium text-text hover:border-accent disabled:cursor-wait disabled:opacity-60"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className={actualisation === 'en_cours' ? 'animate-spin' : ''}
+          {isMember && (
+            <button
+              type="button"
+              onClick={actualiser}
+              disabled={actualisation === 'en_cours'}
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line-strong bg-surface px-4 text-sm font-medium text-text hover:border-accent disabled:cursor-wait disabled:opacity-60"
             >
-              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-              <path d="M21 3v6h-6" />
-            </svg>
-            {actualisation === 'en_cours' ? 'Import en cours…' : 'Actualiser'}
-          </button>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={actualisation === 'en_cours' ? 'animate-spin' : ''}
+              >
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <path d="M21 3v6h-6" />
+              </svg>
+              {actualisation === 'en_cours' ? 'Import en cours…' : 'Actualiser'}
+            </button>
+          )}
         </div>
       </div>
       {actualisation && actualisation !== 'en_cours' && (
@@ -507,34 +511,38 @@ export default function JoueursPage() {
             </ul>
           </Card>
 
-          {/* Objectifs du coach */}
-          <Card titre="Objectifs du coach">
-            <label htmlFor="objectif" className="text-sm text-muted">
-              Axes de travail pour les prochaines semaines
-            </label>
-            <textarea
-              id="objectif"
-              rows={3}
-              value={objectif}
-              onChange={(e) => {
-                setObjectif(e.target.value)
-                setEtatObjectif('')
-              }}
-              placeholder="Ex. : garder +5 CS à 15 min, warder la jungle adverse avant 6 min."
-              className="resize-y rounded-lg border border-line-strong bg-input p-3 text-sm text-text outline-none focus:border-accent"
-            />
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={enregistrerObjectif}
-                className="min-h-11 cursor-pointer rounded-lg border-0 bg-accent px-4 text-sm font-semibold text-bg"
-              >
-                Enregistrer
-              </button>
-              {etatObjectif === 'enregistre' && <span className="text-sm text-ok">Enregistré</span>}
-              {etatObjectif === 'erreur' && <span className="text-sm text-warn">Échec de l'enregistrement</span>}
-            </div>
-          </Card>
+          {isMember && (
+            <>
+              {/* Objectifs du coach */}
+              <Card titre="Objectifs du coach">
+                <label htmlFor="objectif" className="text-sm text-muted">
+                  Axes de travail pour les prochaines semaines
+                </label>
+                <textarea
+                  id="objectif"
+                  rows={3}
+                  value={objectif}
+                  onChange={(e) => {
+                    setObjectif(e.target.value)
+                    setEtatObjectif('')
+                  }}
+                  placeholder="Ex. : garder +5 CS à 15 min, warder la jungle adverse avant 6 min."
+                  className="resize-y rounded-lg border border-line-strong bg-input p-3 text-sm text-text outline-none focus:border-accent"
+                />
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={enregistrerObjectif}
+                    className="min-h-11 cursor-pointer rounded-lg border-0 bg-accent px-4 text-sm font-semibold text-bg"
+                  >
+                    Enregistrer
+                  </button>
+                  {etatObjectif === 'enregistre' && <span className="text-sm text-ok">Enregistré</span>}
+                  {etatObjectif === 'erreur' && <span className="text-sm text-warn">Échec de l'enregistrement</span>}
+                </div>
+              </Card>
+            </>
+          )}
         </>
       )}
     </>

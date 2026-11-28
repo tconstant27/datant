@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
+import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 
 export default function Login() {
+  const { session, isMember } = useAuth()
   const [email, setEmail] = useState('')
   const [etat, setEtat] = useState<'saisie' | 'envoi' | 'envoye' | 'erreur'>('saisie')
   const [message, setMessage] = useState('')
@@ -22,7 +24,7 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-5">
+    <div className="flex items-center justify-center py-10">
       <div className="flex w-full max-w-sm flex-col gap-6 rounded-2xl border border-line bg-surface p-8">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent font-display text-xl font-bold text-bg">
@@ -34,7 +36,14 @@ export default function Login() {
           </div>
         </div>
 
-        {etat === 'envoye' ? (
+        {session ? (
+          <p className="m-0 text-sm leading-relaxed text-text-2">
+            Connecté en tant que <strong className="text-text">{session.user.email}</strong>
+            {isMember
+              ? ' (membre).'
+              : ". Ce compte n'est pas dans la liste des membres : demande à un admin de l'ajouter."}
+          </p>
+        ) : etat === 'envoye' ? (
           <p className="m-0 text-sm leading-relaxed text-text-2">
             Lien de connexion envoyé à <strong className="text-text">{email}</strong>. Ouvre-le{' '}
             <strong className="text-text">dans ce même navigateur</strong> pour te connecter.
@@ -62,7 +71,10 @@ export default function Login() {
             {etat === 'erreur' && <p className="m-0 text-sm text-warn">{message}</p>}
           </form>
         )}
-        <p className="m-0 text-xs text-muted">Accès réservé aux membres de l'équipe.</p>
+        <p className="m-0 text-xs text-muted">
+          Le site est consultable par tous. La connexion sert aux membres du staff pour actualiser les données et écrire
+          les objectifs.
+        </p>
       </div>
     </div>
   )

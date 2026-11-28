@@ -12,7 +12,9 @@ export default function ChampionIcon({ champion, taille = 32, className = '' }: 
   const src = dd.icone(champion)
   const style = { width: taille, height: taille }
   if (!src) {
-    return <span style={style} className={`inline-block shrink-0 rounded-md bg-active ${className}`} aria-hidden="true" />
+    return (
+      <span style={style} className={`inline-block shrink-0 rounded-md bg-active ${className}`} aria-hidden="true" />
+    )
   }
   return (
     <img

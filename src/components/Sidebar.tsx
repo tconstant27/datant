@@ -10,7 +10,7 @@ const LIENS = [
 ]
 
 export default function Sidebar() {
-  const { session, signOut } = useAuth()
+  const { session, isMember, signOut } = useAuth()
   return (
     <nav
       aria-label="Navigation principale"
@@ -55,16 +55,28 @@ export default function Sidebar() {
           </div>
           <span className="text-xs text-muted">Aucune partie perso reçue pour l'instant</span>
         </div>
-        <div className="flex items-center justify-between gap-2 text-xs text-muted">
-          <span className="truncate">{session?.user.email}</span>
-          <button
-            type="button"
-            onClick={signOut}
-            className="min-h-9 shrink-0 cursor-pointer rounded-md border border-line-strong bg-transparent px-2.5 text-xs text-text-2 hover:text-text"
+        {session ? (
+          <div className="flex items-center justify-between gap-2 text-xs text-muted">
+            <span className="truncate">
+              {session.user.email}
+              {!isMember && ' (non membre)'}
+            </span>
+            <button
+              type="button"
+              onClick={signOut}
+              className="min-h-9 shrink-0 cursor-pointer rounded-md border border-line-strong bg-transparent px-2.5 text-xs text-text-2 hover:text-text"
+            >
+              Déconnexion
+            </button>
+          </div>
+        ) : (
+          <NavLink
+            to="/connexion"
+            className="flex min-h-9 items-center justify-center rounded-md border border-line-strong px-2.5 text-xs text-text-2 no-underline hover:text-text"
           >
-            Déconnexion
-          </button>
-        </div>
+            Connexion membre
+          </NavLink>
+        )}
       </div>
     </nav>
   )
